@@ -1,12 +1,13 @@
 """Web SQL Asistan Paneli - Flask uygulaması.
 
-Aşama 4: Sorgu geçmişi ve CSV dışa aktarma.
+Aşama 5: Yapay zeka asistanı (doğal dil -> SQL, açıklama, düzeltme).
 """
 import csv
 import io
 
 from flask import Flask, Response, jsonify, render_template, request
 
+import assistant
 import database
 import history
 import query_runner
@@ -44,6 +45,28 @@ def api_history():
         history.clear()
         return jsonify({"ok": True})
     return jsonify(history.list_entries())
+
+
+@app.route("/api/assistant/sql", methods=["POST"])
+def api_assistant_sql():
+    question = (request.get_json(silent=True) or {}).get("question", "").strip()
+    if not question:
+        return jsonify({"ok": False, "error": "Lütfen bir soru yazın."}), 400
+    return jsonify(assistant.text_to_sql(question))
+
+
+@app.route("/api/assistant/explain", methods=["POST"])
+def api_assistant_explain():
+    sql = (request.get_json(silent=True) or {}).get("sql", "").strip()
+    if not sql:
+        return jsonify({"ok": False, "error": "Açıklanacak sorgu yok."}), 400
+    return jsonify(assistant.explain_sql(sql))
+
+
+@app.route("/api/assistant/fix", methods=["POST"])
+def api_assistant_fix():
+    data = request.get_json(silent=True) or {}
+    return jsonify(assistant.fix_sql(data.get("sql", ""), data.get("error", "")))
 
 
 @app.route("/api/export", methods=["POST"])

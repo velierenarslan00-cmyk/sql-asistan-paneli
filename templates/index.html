@@ -17,12 +17,31 @@
   </aside>
 
   <section class="main">
+    <div class="card assistant">
+      <h2>🤖 Yapay Zeka Asistanı</h2>
+      <p class="muted">Ne istediğinizi Türkçe yazın, asistan SQL sorgusunu oluştursun.</p>
+      <div class="ask-row">
+        <input id="question" type="text" placeholder="Örn: İstanbul'daki öğrencileri listele">
+        <button id="ask-btn" class="btn primary">SQL oluştur</button>
+      </div>
+      <div class="examples">
+        <span class="muted">Örnekler:</span>
+        <button class="chip">Her öğrencinin not ortalaması</button>
+        <button class="chip">Ankara'daki öğrenciler</button>
+        <button class="chip">Bölümlere göre öğrenci sayısı</button>
+        <button class="chip">En yüksek notlar</button>
+      </div>
+      <div id="assistant-out" class="assistant-out"></div>
+    </div>
+
     <div class="card">
       <h2>✏️ SQL Editörü</h2>
       <textarea id="sql" spellcheck="false" placeholder="SELECT * FROM ogrenciler;">SELECT * FROM ogrenciler;</textarea>
       <div class="actions">
         <button id="run-btn" class="btn primary">▶ Çalıştır (Ctrl+Enter)</button>
         <button id="clear-btn" class="btn">Temizle</button>
+        <button id="explain-btn" class="btn">💡 Sorguyu açıkla</button>
+        <button id="fix-btn" class="btn" hidden>🛠 Hatayı düzelt</button>
         <form id="export-form" method="post" action="{{ url_for('api_export') }}">
           <input type="hidden" name="sql" id="export-sql">
           <button type="submit" class="btn">⬇ CSV indir</button>

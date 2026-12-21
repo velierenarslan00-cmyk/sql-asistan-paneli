@@ -30,11 +30,11 @@ async function runQuery(sql) {
     const res = await fetch("/api/query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sql }),
+      body: JSON.stringify({ sql, source: window._querySource || "editor" }),
     });
     const data = await res.json();
     showResult(data);
-    document.dispatchEvent(new CustomEvent("query-done"));
+    document.dispatchEvent(new CustomEvent("query-done", { detail: data }));
   } catch (err) {
     $("status").className = "error";
     $("status").textContent = "Sunucuya bağlanılamadı: " + err;
@@ -107,3 +107,69 @@ $("export-form").addEventListener("submit", (e) => {
 
 document.addEventListener("query-done", loadHistory);
 loadHistory();
+
+// ---- Aşama 5: Yapay zeka asistanı ----
+let lastError = null;
+
+function assistantMessage(html, cls = "") {
+  $("assistant-out").className = "assistant-out " + cls;
+  $("assistant-out").innerHTML = html;
+}
+
+async function postJson(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+
+async function askAssistant() {
+  const question = $("question").value.trim();
+  if (!question) return;
+  assistantMessage("⏳ Asistan düşünüyor...");
+  const data = await postJson("/api/assistant/sql", { question });
+  if (!data.ok) { assistantMessage(escapeHtml(data.error), "error"); return; }
+  assistantMessage(
+    `<div class="muted">Oluşturulan sorgu (mod: ${escapeHtml(data.mode)}):</div>
+     <pre>${escapeHtml(data.sql)}</pre>`
+  );
+  $("sql").value = data.sql;
+  window._querySource = "asistan";
+  await runQuery();
+  window._querySource = "editor";
+}
+
+$("ask-btn").addEventListener("click", askAssistant);
+$("question").addEventListener("keydown", (e) => { if (e.key === "Enter") askAssistant(); });
+document.querySelectorAll(".chip").forEach((chip) =>
+  chip.addEventListener("click", () => { $("question").value = chip.textContent; askAssistant(); })
+);
+
+$("explain-btn").addEventListener("click", async () => {
+  const sql = $("sql").value.trim();
+  if (!sql) return;
+  assistantMessage("⏳ Sorgu açıklanıyor...");
+  const data = await postJson("/api/assistant/explain", { sql });
+  if (!data.ok) { assistantMessage(escapeHtml(data.error), "error"); return; }
+  assistantMessage(
+    `<div class="muted">Açıklama (mod: ${escapeHtml(data.mode)}):</div>
+     <div class="explain">${escapeHtml(data.text).replace(/\n/g, "<br>")}</div>`
+  );
+});
+
+$("fix-btn").addEventListener("click", async () => {
+  assistantMessage("⏳ Hata inceleniyor...");
+  const data = await postJson("/api/assistant/fix", { sql: $("sql").value, error: lastError });
+  if (!data.ok) { assistantMessage(escapeHtml(data.error), "error"); return; }
+  assistantMessage(`<div class="muted">Önerilen düzeltme:</div><pre>${escapeHtml(data.sql)}</pre>`);
+  $("sql").value = data.sql;
+  runQuery();
+});
+
+document.addEventListener("query-done", (e) => {
+  const data = e.detail || {};
+  lastError = data.ok ? null : data.error;
+  $("fix-btn").hidden = !lastError;
+});

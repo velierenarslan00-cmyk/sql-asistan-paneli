@@ -18,3 +18,5 @@ Tarayıcıda `http://127.0.0.1:5000` adresini açın.
 - [x] **Aşama 2:** SQLite örnek veritabanı (öğrenci/ders/not) ve şema görüntüleyici
 - [x] **Aşama 3:** SQL editörü, sorgu çalıştırma ve sonuç tablosu
 - [x] **Aşama 4:** Sorgu geçmişi (tıklayınca editöre yükleme) ve CSV dışa aktarma
+- [x] **Aşama 5:** Yapay zeka asistanı — Türkçe soruyu SQL'e çevirme, sorgu açıklama, hatalı sorguyu düzeltme
+  (Claude API varsa onu kullanır, yoksa kural tabanlı çevrimdışı moda geçer)

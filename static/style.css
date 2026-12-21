@@ -68,3 +68,14 @@ tr:nth-child(even) td { background: #f9fafb; }
 .history li.fail { border-left-color: #ef4444; }
 .history li:hover { background: #eef2ff; }
 .history code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Aşama 5: asistan */
+.assistant { border-top: 4px solid #7c3aed; }
+.ask-row { display: flex; gap: 8px; }
+.ask-row input { flex: 1; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 15px; }
+.examples { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chip { background: #f3e8ff; color: #6b21a8; border: none; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 13px; }
+.chip:hover { background: #e9d5ff; }
+.assistant-out:not(:empty) { margin-top: 12px; padding: 10px 12px; background: #faf5ff; border-radius: 6px; }
+.assistant-out pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 6px; overflow-x: auto; margin: 6px 0 0; }
+.explain { margin-top: 6px; line-height: 1.5; }
