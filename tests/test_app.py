@@ -14,7 +14,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(database, "DB_PATH", db_file)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     import assistant
-    monkeypatch.setattr(assistant, "_get_client", lambda: None)  # çevrimdışı mod
+    monkeypatch.setattr(assistant, "ai_available", lambda: False)  # çevrimdışı mod
     import app as app_module
     database.init_db()
     app_module.history.init_history()
@@ -29,13 +29,13 @@ def test_ana_sayfa(client):
 
 def test_sema(client):
     names = [t["name"] for t in client.get("/api/schema").json]
-    assert names == ["bolumler", "dersler", "notlar", "ogrenciler"]
+    assert names == ["bolumler", "dersler", "notlar", "ogrenciler", "ogretmenler"]
 
 
 def test_select_sorgusu(client):
     r = client.post("/api/query", json={"sql": "SELECT COUNT(*) AS n FROM ogrenciler"})
     assert r.status_code == 200
-    assert r.json["rows"] == [[8]]
+    assert r.json["rows"] == [[20]]
 
 
 def test_hatali_sorgu(client):
@@ -45,11 +45,12 @@ def test_hatali_sorgu(client):
 
 
 def test_salt_okunur_mod_yazmayi_engeller(client):
+    before = client.post("/api/query", json={"sql": "SELECT COUNT(*) FROM notlar"}).json
     r = client.post("/api/query", json={"sql": "DELETE FROM notlar"})
     assert r.status_code == 400
     assert r.json["blocked"] is True
-    n = client.post("/api/query", json={"sql": "SELECT COUNT(*) FROM notlar"}).json
-    assert n["rows"] == [[21]]
+    after = client.post("/api/query", json={"sql": "SELECT COUNT(*) FROM notlar"}).json
+    assert after["rows"] == before["rows"]
 
 
 def test_salt_okunur_kapaliyken_yazma(client):
@@ -78,7 +79,7 @@ def test_asistan_dogal_dil_to_sql(client):
     assert r.json["ok"]
     sql = r.json["sql"]
     rows = client.post("/api/query", json={"sql": sql}).json["rows"]
-    assert len(rows) == 2
+    assert len(rows) == 4
 
 
 def test_asistan_aciklama(client):
@@ -93,3 +94,37 @@ def test_guvenlik_modulu():
     assert not security.is_write_query("SELECT * FROM t")
     assert security.is_dangerous("DELETE FROM t")
     assert not security.is_dangerous("DELETE FROM t WHERE id = 1")
+
+
+def test_asistan_tum_ornek_sorular_calisir(client):
+    import assistant
+    for soru in assistant.ORNEK_SORULAR:
+        r = client.post("/api/assistant/sql", json={"question": soru}).json
+        assert r["ok"], soru
+        q = client.post("/api/query", json={"sql": r["sql"]})
+        assert q.status_code == 200, (soru, q.json)
+
+
+def test_asistan_yazim_hatasini_duzeltir(client):
+    r = client.post("/api/assistant/fix", json={
+        "sql": "SELECT * FROM ogrencilr", "error": "no such table: ogrencilr"}).json
+    assert r["ok"] and r["sql"] == "SELECT * FROM ogrenciler"
+
+
+def test_kutuphane_sorgulari_calisir(client):
+    lib = client.get("/api/library").json
+    assert len(lib) >= 4
+    for kategori in lib:
+        yazma = kategori["kategori"].startswith("Veri")
+        for q in kategori["sorgular"]:
+            r = client.post("/api/query", json={"sql": q["sql"], "read_only": not yazma})
+            assert r.status_code == 200, (q["baslik"], r.json)
+
+
+def test_istatistik_ve_sifirlama(client):
+    client.post("/api/query", json={
+        "sql": "DELETE FROM ogrenciler WHERE id > 5", "read_only": False})
+    assert client.get("/api/stats").json["table_count"] == 5
+    assert client.post("/api/reset").json["ok"]
+    r = client.post("/api/query", json={"sql": "SELECT COUNT(*) FROM ogrenciler"})
+    assert r.json["rows"] == [[20]]

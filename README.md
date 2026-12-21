@@ -86,3 +86,5 @@ veritabanı ilk çalıştırmada otomatik oluşturulur (`ornek.db`).
 - [x] **Aşama 4:** Sorgu geçmişi ve CSV dışa aktarma
 - [x] **Aşama 5:** Yapay zeka asistanı (doğal dil → SQL, açıklama, düzeltme)
 - [x] **Aşama 6:** Güvenlik (salt-okunur mod), otomatik testler ve dokümantasyon
+- [x] **Aşama 7:** Gelişmiş asistan (25+ soru türü, yazım hatası düzeltme), hazır sorgu kütüphanesi,
+  öğretmenler tablosu ve daha zengin örnek veri, istatistik API'si, veritabanı sıfırlama

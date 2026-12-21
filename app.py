@@ -7,6 +7,8 @@ Aşamalar:
  4. Sorgu geçmişi ve CSV dışa aktarma
  5. Yapay zeka asistanı (doğal dil -> SQL, açıklama, düzeltme)
  6. Güvenlik (salt-okunur mod), testler ve dokümantasyon
+ 7. Gelişmiş asistan, hazır sorgu kütüphanesi, istatistikler, veritabanı sıfırlama
+ 8. Yeni arayüz tasarımı
 """
 import csv
 import io
@@ -16,6 +18,7 @@ from flask import Flask, Response, jsonify, render_template, request
 import assistant
 import database
 import history
+import library
 import query_runner
 
 app = Flask(__name__)
@@ -74,6 +77,36 @@ def api_assistant_explain():
 def api_assistant_fix():
     data = request.get_json(silent=True) or {}
     return jsonify(assistant.fix_sql(data.get("sql", ""), data.get("error", "")))
+
+
+@app.route("/api/library")
+def api_library():
+    return jsonify(library.KUTUPHANE)
+
+
+@app.route("/api/examples")
+def api_examples():
+    return jsonify(assistant.ORNEK_SORULAR)
+
+
+@app.route("/api/stats")
+def api_stats():
+    schema = database.get_schema()
+    entries = history.list_entries(limit=1000)
+    return jsonify({
+        "table_count": len(schema),
+        "total_rows": sum(t["row_count"] for t in schema),
+        "query_count": len(entries),
+        "success_rate": round(100 * sum(e["basarili"] for e in entries) / len(entries))
+        if entries else None,
+        "ai_mode": "claude" if assistant.ai_available() else "çevrimdışı",
+    })
+
+
+@app.route("/api/reset", methods=["POST"])
+def api_reset():
+    database.reset_sample_data()
+    return jsonify({"ok": True, "message": "Örnek veritabanı sıfırlandı."})
 
 
 @app.route("/api/export", methods=["POST"])
