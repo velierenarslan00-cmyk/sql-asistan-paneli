@@ -1,71 +1,150 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="layout">
-  <aside class="card sidebar">
-    <h2>📋 Veritabanı Şeması</h2>
-    {% for t in schema %}
-    <details class="table-item" open>
-      <summary><b>{{ t.name }}</b> <span class="muted">({{ t.row_count }} satır)</span></summary>
-      <ul>
-        {% for c in t.columns %}
-        <li>{{ c.name }} <span class="type">{{ c.type }}</span>{% if c.pk %} <span class="badge">PK</span>{% endif %}</li>
-        {% endfor %}
-      </ul>
-      <button class="link-btn" data-table="{{ t.name }}">İlk 10 satırı göster</button>
-    </details>
-    {% endfor %}
+<div class="shell">
+  <!-- ============ KENAR ÇUBUĞU ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">SQL</div>
+      <div>
+        <div class="brand-title">SQL Asistan</div>
+        <div class="brand-sub">Web Paneli</div>
+      </div>
+    </div>
+
+    <nav class="side-tabs" role="tablist">
+      <button class="side-tab active" data-panel="schema-panel">🗂️ Şema</button>
+      <button class="side-tab" data-panel="library-panel">📚 Kütüphane</button>
+      <button class="side-tab" data-panel="history-panel">🕘 Geçmiş</button>
+    </nav>
+
+    <div class="side-body">
+      <!-- Şema -->
+      <section id="schema-panel" class="side-panel active">
+        <input id="schema-search" class="side-search" type="search" placeholder="Tablo veya sütun ara...">
+        <div id="schema-list">
+          {% for t in schema %}
+          <details class="tbl" data-name="{{ t.name }}" open>
+            <summary>
+              <span class="tbl-icon">▦</span>
+              <span class="tbl-name">{{ t.name }}</span>
+              <span class="tbl-count">{{ t.row_count }}</span>
+            </summary>
+            <ul>
+              {% for c in t.columns %}
+              <li class="col" data-col="{{ c.name }}" title="Editöre eklemek için tıklayın">
+                <span class="col-name">{% if c.pk %}🔑 {% elif c.fk %}🔗 {% endif %}{{ c.name }}</span>
+                <span class="col-type">{{ c.type }}</span>
+                {% if c.fk %}<span class="col-fk">→ {{ c.fk }}</span>{% endif %}
+              </li>
+              {% endfor %}
+            </ul>
+            <button class="tbl-preview" data-table="{{ t.name }}">İlk 10 satırı göster →</button>
+          </details>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Kütüphane -->
+      <section id="library-panel" class="side-panel">
+        <p class="side-hint">Hazır örnek sorgular. Tıklayınca editöre yüklenir.</p>
+        <div id="library-list"></div>
+      </section>
+
+      <!-- Geçmiş -->
+      <section id="history-panel" class="side-panel">
+        <div class="side-row">
+          <span class="side-hint">Son çalıştırılan sorgular</span>
+          <button id="history-clear" class="link danger">Temizle</button>
+        </div>
+        <ul id="history" class="history"></ul>
+      </section>
+    </div>
+
+    <div class="side-footer">
+      <button id="theme-btn" class="side-btn" title="Açık / koyu tema">🌙 Koyu tema</button>
+      <button id="reset-btn" class="side-btn" title="Örnek veritabanını ilk haline getir">↺ Veritabanını sıfırla</button>
+    </div>
   </aside>
 
-  <section class="main">
-    <div class="card assistant">
-      <h2>🤖 Yapay Zeka Asistanı</h2>
-      <p class="muted">Ne istediğinizi Türkçe yazın, asistan SQL sorgusunu oluştursun.</p>
-      <div class="ask-row">
-        <input id="question" type="text" placeholder="Örn: İstanbul'daki öğrencileri listele">
+  <!-- ============ ANA ALAN ============ -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>SQL Çalışma Alanı</h1>
+        <p class="subtitle">Sorunu Türkçe yaz, asistan SQL'e çevirsin ya da sorgunu kendin yaz.</p>
+      </div>
+      <span id="ai-badge" class="badge">● Yapay zeka</span>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><div class="stat-icon">▦</div><div><div class="stat-value" id="st-tables">–</div><div class="stat-label">Tablo</div></div></div>
+      <div class="stat"><div class="stat-icon">≡</div><div><div class="stat-value" id="st-rows">–</div><div class="stat-label">Toplam kayıt</div></div></div>
+      <div class="stat"><div class="stat-icon">▶</div><div><div class="stat-value" id="st-queries">–</div><div class="stat-label">Çalıştırılan sorgu</div></div></div>
+      <div class="stat"><div class="stat-icon">✓</div><div><div class="stat-value" id="st-success">–</div><div class="stat-label">Başarı oranı</div></div></div>
+    </section>
+
+    <!-- Asistan -->
+    <section class="card ai-card">
+      <div class="ai-input">
+        <span class="ai-spark">✨</span>
+        <input id="question" type="text" autocomplete="off"
+               placeholder="Örn: Bölümlere göre not ortalamasını göster">
         <button id="ask-btn" class="btn primary">SQL oluştur</button>
       </div>
-      <div class="examples">
-        <span class="muted">Örnekler:</span>
-        <button class="chip">Her öğrencinin not ortalaması</button>
-        <button class="chip">Ankara'daki öğrenciler</button>
-        <button class="chip">Bölümlere göre öğrenci sayısı</button>
-        <button class="chip">En yüksek notlar</button>
-      </div>
-      <div id="assistant-out" class="assistant-out"></div>
-    </div>
+      <div id="examples" class="chips"></div>
+      <div id="assistant-out" class="ai-out" hidden></div>
+    </section>
 
-    <div class="card">
-      <h2>✏️ SQL Editörü</h2>
-      <textarea id="sql" spellcheck="false" placeholder="SELECT * FROM ogrenciler;">SELECT * FROM ogrenciler;</textarea>
-      <div class="actions">
-        <button id="run-btn" class="btn primary">▶ Çalıştır (Ctrl+Enter)</button>
-        <button id="clear-btn" class="btn">Temizle</button>
-        <button id="explain-btn" class="btn">💡 Sorguyu açıkla</button>
-        <button id="fix-btn" class="btn" hidden>🛠 Hatayı düzelt</button>
-        <form id="export-form" method="post" action="{{ url_for('api_export') }}">
-          <input type="hidden" name="sql" id="export-sql">
-          <button type="submit" class="btn">⬇ CSV indir</button>
-        </form>
-        <label class="toggle" title="Açıkken INSERT/UPDATE/DELETE/DROP gibi sorgular engellenir">
-          <input type="checkbox" id="read-only" checked> 🔒 Salt-okunur mod
+    <!-- Editör -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Sorgu Editörü</h2>
+        <label class="switch" title="Açıkken INSERT/UPDATE/DELETE/DROP gibi sorgular engellenir">
+          <input type="checkbox" id="read-only" checked>
+          <span class="slider"></span>
+          <span class="switch-label">🔒 Salt-okunur</span>
         </label>
       </div>
-    </div>
-
-    <div class="card">
-      <h2>📊 Sonuç</h2>
-      <div id="status" class="muted">Henüz sorgu çalıştırılmadı.</div>
-      <div id="result" class="table-wrap"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <h2>🕘 Sorgu Geçmişi</h2>
-        <button id="history-clear" class="btn small">Geçmişi temizle</button>
+      <div class="editor">
+        <div id="gutter" class="gutter">1</div>
+        <div class="editor-area">
+          <pre id="highlight" class="highlight" aria-hidden="true"></pre>
+          <textarea id="sql" spellcheck="false" autocomplete="off"
+                    placeholder="SELECT * FROM ogrenciler;">SELECT * FROM ogrenciler;</textarea>
+        </div>
       </div>
-      <ul id="history" class="history"></ul>
-    </div>
-  </section>
+      <div class="toolbar">
+        <button id="run-btn" class="btn primary">▶ Çalıştır <kbd>Ctrl+Enter</kbd></button>
+        <button id="format-btn" class="btn">✎ Biçimlendir</button>
+        <button id="explain-btn" class="btn">💡 Açıkla</button>
+        <button id="fix-btn" class="btn warn" hidden>🛠 Hatayı düzelt</button>
+        <button id="clear-btn" class="btn ghost">Temizle</button>
+      </div>
+    </section>
+
+    <!-- Sonuç -->
+    <section class="card">
+      <div class="card-head">
+        <div class="tabs">
+          <button class="tab active" data-view="table">Tablo</button>
+          <button class="tab" data-view="chart">Grafik</button>
+        </div>
+        <div class="result-tools">
+          <input id="filter" type="search" placeholder="Sonuçlarda ara...">
+          <button id="copy-btn" class="btn small" title="Sonucu panoya kopyala">⧉ Kopyala</button>
+          <form id="export-form" method="post" action="{{ url_for('api_export') }}">
+            <input type="hidden" name="sql" id="export-sql">
+            <button type="submit" class="btn small">⬇ CSV</button>
+          </form>
+        </div>
+      </div>
+      <div id="status" class="status">Henüz sorgu çalıştırılmadı.</div>
+      <div id="result" class="table-wrap"></div>
+      <div id="chart" class="chart" hidden></div>
+    </section>
+
+    <footer class="footer">Web SQL Asistan Paneli · Yapay Zeka ile Programlama dersi projesi</footer>
+  </main>
 </div>
 {% endblock %}
 {% block scripts %}

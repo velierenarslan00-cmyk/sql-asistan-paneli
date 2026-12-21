@@ -7,12 +7,17 @@ Python (Flask) ile geliştirilen, tarayıcı üzerinden SQL sorguları yazıp
 
 | Özellik | Açıklama |
 |---|---|
-| 📋 Şema görüntüleyici | Tablolar, sütunlar, tipler, birincil anahtarlar ve satır sayıları |
-| ✏️ SQL editörü | Sorgu yazma, Ctrl+Enter ile çalıştırma, sonuçları tablo olarak görme |
-| 🤖 Yapay zeka asistanı | Türkçe isteği SQL'e çevirir, sorguyu açıklar, hatalı sorguyu düzeltir |
-| 🕘 Sorgu geçmişi | Çalıştırılan sorgular kaydedilir, tıklayınca editöre yüklenir |
-| ⬇ CSV dışa aktarma | Sorgu sonucunu Excel uyumlu CSV olarak indirme |
-| 🔒 Salt-okunur mod | Veri değiştiren sorguları (INSERT/UPDATE/DELETE/DROP...) engeller |
+| 🤖 Yapay zeka asistanı | Türkçe isteği SQL'e çevirir (25+ soru türü), sorguyu açıklar, hatalı sorguyu düzeltir |
+| ✏️ Renkli SQL editörü | Sözdizimi renklendirme, satır numaraları, Ctrl+Enter, Tab girintisi, tek tıkla biçimlendirme |
+| 📊 Sonuç tablosu ve grafik | Sütuna tıklayarak sıralama, sonuçlarda arama, sayısal sonuçlar için çubuk grafik |
+| 📚 Hazır sorgu kütüphanesi | Temelden ileri seviyeye (JOIN, alt sorgu, CTE, pencere fonksiyonu) 23 örnek sorgu |
+| 🗂️ Şema gezgini | Tablolar, sütunlar, birincil/yabancı anahtarlar; sütuna tıklayınca editöre ekler |
+| 🕘 Sorgu geçmişi | Çalıştırılan sorgular saklanır, tıklayınca editöre yüklenir |
+| ⬇ Dışa aktarma | CSV indirme ve Excel'e yapıştırılabilir panoya kopyalama |
+| 🔒 Salt-okunur mod | Veri değiştiren sorguları iki katmanda engeller (anahtar kelime + SQLite `query_only`) |
+| 📈 İstatistik kartları | Tablo, kayıt, sorgu sayısı ve başarı oranı |
+| 🌙 Koyu / açık tema | Tercih tarayıcıda hatırlanır |
+| ↺ Veritabanı sıfırlama | Örnek veriyi tek tıkla ilk haline döndürür |
 
 ## Kurulum ve Çalıştırma
 
@@ -49,6 +54,8 @@ sql-asistan-paneli/
 ├── history.py        # Sorgu geçmişi
 ├── assistant.py      # Yapay zeka asistanı (Claude API + çevrimdışı mod)
 ├── security.py       # Salt-okunur mod ve tehlikeli sorgu kontrolü
+├── library.py        # Hazır sorgu kütüphanesi
+├── baslat.bat        # Windows için tek tıkla başlatma
 ├── templates/        # HTML şablonları (Jinja2)
 ├── static/           # CSS ve JavaScript
 └── tests/            # pytest testleri
@@ -65,6 +72,10 @@ sql-asistan-paneli/
 | POST | `/api/assistant/sql` | `{"question": "..."}` → SQL |
 | POST | `/api/assistant/explain` | `{"sql": "..."}` → açıklama |
 | POST | `/api/assistant/fix` | `{"sql": "...", "error": "..."}` → düzeltilmiş SQL |
+| GET | `/api/library` | Hazır sorgu kütüphanesi |
+| GET | `/api/examples` | Asistan için örnek sorular |
+| GET | `/api/stats` | Panel istatistikleri |
+| POST | `/api/reset` | Örnek veritabanını sıfırlar |
 
 ## Testler
 
@@ -75,8 +86,8 @@ python -m pytest
 
 ## Örnek Veritabanı
 
-`bolumler`, `ogrenciler`, `dersler`, `notlar` tablolarından oluşan bir okul
-veritabanı ilk çalıştırmada otomatik oluşturulur (`ornek.db`).
+`bolumler`, `ogretmenler`, `ogrenciler` (20), `dersler` (6), `notlar` (80) tablolarından
+oluşan bir okul veritabanı ilk çalıştırmada otomatik oluşturulur (`ornek.db`).
 
 ## Geliştirme Aşamaları
 
@@ -88,3 +99,5 @@ veritabanı ilk çalıştırmada otomatik oluşturulur (`ornek.db`).
 - [x] **Aşama 6:** Güvenlik (salt-okunur mod), otomatik testler ve dokümantasyon
 - [x] **Aşama 7:** Gelişmiş asistan (25+ soru türü, yazım hatası düzeltme), hazır sorgu kütüphanesi,
   öğretmenler tablosu ve daha zengin örnek veri, istatistik API'si, veritabanı sıfırlama
+- [x] **Aşama 8:** Yeni arayüz: kenar çubuklu modern tasarım, renkli SQL editörü, grafik görünümü,
+  sıralanabilir/aranabilir sonuç tablosu, koyu tema, istatistik kartları, bildirimler

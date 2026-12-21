@@ -48,7 +48,7 @@ def ai_available():
     if _API_DURUMU is None:
         client = _get_client()
         try:
-            client.models.list(limit=1)
+            client.with_options(max_retries=0, timeout=5).models.list(limit=1)
             _API_DURUMU = True
         except Exception:
             _API_DURUMU = False

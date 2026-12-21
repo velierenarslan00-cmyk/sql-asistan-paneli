@@ -12,6 +12,7 @@ Aşamalar:
 """
 import csv
 import io
+import threading
 
 from flask import Flask, Response, jsonify, render_template, request
 
@@ -26,6 +27,8 @@ app.config["SECRET_KEY"] = "gelistirme-anahtari"
 
 database.init_db()
 history.init_history()
+# Claude API erişimini arka planda kontrol et (ilk istek beklemesin)
+threading.Thread(target=assistant.ai_available, daemon=True).start()
 
 
 @app.route("/")
