@@ -23,6 +23,10 @@
       <div class="actions">
         <button id="run-btn" class="btn primary">▶ Çalıştır (Ctrl+Enter)</button>
         <button id="clear-btn" class="btn">Temizle</button>
+        <form id="export-form" method="post" action="{{ url_for('api_export') }}">
+          <input type="hidden" name="sql" id="export-sql">
+          <button type="submit" class="btn">⬇ CSV indir</button>
+        </form>
       </div>
     </div>
 
@@ -30,6 +34,14 @@
       <h2>📊 Sonuç</h2>
       <div id="status" class="muted">Henüz sorgu çalıştırılmadı.</div>
       <div id="result" class="table-wrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🕘 Sorgu Geçmişi</h2>
+        <button id="history-clear" class="btn small">Geçmişi temizle</button>
+      </div>
+      <ul id="history" class="history"></ul>
     </div>
   </section>
 </div>

@@ -70,3 +70,40 @@ document.querySelectorAll("[data-table]").forEach((btn) =>
     runQuery(sql);
   })
 );
+
+// ---- Aşama 4: Sorgu geçmişi ve CSV ----
+async function loadHistory() {
+  const res = await fetch("/api/history");
+  const items = await res.json();
+  const ul = $("history");
+  if (!items.length) {
+    ul.innerHTML = '<li class="muted">Geçmiş boş.</li>';
+    return;
+  }
+  ul.innerHTML = "";
+  items.forEach((it) => {
+    const li = document.createElement("li");
+    li.className = it.basarili ? "ok" : "fail";
+    const src = it.kaynak === "asistan" ? " · 🤖 asistan" : "";
+    li.innerHTML = `<code></code><span class="muted">${escapeHtml(it.tarih)}${src}</span>`;
+    li.querySelector("code").textContent = it.sql;
+    li.title = "Editöre yüklemek için tıklayın";
+    li.addEventListener("click", () => { $("sql").value = it.sql; $("sql").focus(); });
+    ul.appendChild(li);
+  });
+}
+
+$("history-clear").addEventListener("click", async () => {
+  if (!confirm("Tüm sorgu geçmişi silinsin mi?")) return;
+  await fetch("/api/history", { method: "DELETE" });
+  loadHistory();
+});
+
+$("export-form").addEventListener("submit", (e) => {
+  const sql = $("sql").value.trim();
+  if (!sql) { e.preventDefault(); alert("Önce bir sorgu yazın."); return; }
+  $("export-sql").value = sql;
+});
+
+document.addEventListener("query-done", loadHistory);
+loadHistory();

@@ -58,3 +58,13 @@ tr:nth-child(even) td { background: #f9fafb; }
 .null { color: #9ca3af; font-style: italic; }
 .error { color: #b91c1c; background: #fee2e2; padding: 8px 10px; border-radius: 6px; }
 .success { color: #166534; }
+
+/* Aşama 4: geçmiş */
+.card-head { display: flex; justify-content: space-between; align-items: center; }
+.btn.small { padding: 4px 10px; font-size: 12px; }
+#export-form { display: inline; }
+.history { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow-y: auto; }
+.history li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 8px; border-left: 3px solid #22c55e; margin-bottom: 4px; background: #f9fafb; cursor: pointer; font-size: 13px; }
+.history li.fail { border-left-color: #ef4444; }
+.history li:hover { background: #eef2ff; }
+.history code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
