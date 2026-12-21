@@ -1,6 +1,12 @@
 """Web SQL Asistan Paneli - Flask uygulaması.
 
-Aşama 5: Yapay zeka asistanı (doğal dil -> SQL, açıklama, düzeltme).
+Aşamalar:
+ 1. Proje iskeleti
+ 2. Örnek veritabanı ve şema görüntüleyici
+ 3. SQL editörü ve sorgu çalıştırma
+ 4. Sorgu geçmişi ve CSV dışa aktarma
+ 5. Yapay zeka asistanı (doğal dil -> SQL, açıklama, düzeltme)
+ 6. Güvenlik (salt-okunur mod), testler ve dokümantasyon
 """
 import csv
 import io
@@ -33,7 +39,8 @@ def api_schema():
 def api_query():
     data = request.get_json(silent=True) or {}
     sql = data.get("sql", "")
-    result = query_runner.run_query(sql)
+    read_only = bool(data.get("read_only", True))
+    result = query_runner.run_query(sql, read_only=read_only)
     if sql.strip():
         history.add_entry(sql.strip(), result, data.get("source", "editor"))
     return jsonify(result), (200 if result["ok"] else 400)

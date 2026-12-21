@@ -30,7 +30,7 @@ async function runQuery(sql) {
     const res = await fetch("/api/query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sql, source: window._querySource || "editor" }),
+      body: JSON.stringify({ sql, source: window._querySource || "editor", read_only: $("read-only").checked }),
     });
     const data = await res.json();
     showResult(data);
@@ -55,6 +55,7 @@ function showResult(data) {
   } else {
     $("status").textContent = `${data.message} (${data.elapsed_ms} ms)`;
   }
+  if (data.warning) $("status").textContent += " ⚠ " + data.warning;
   $("result").innerHTML = renderTable(data.columns, data.rows);
 }
 
@@ -172,4 +173,12 @@ document.addEventListener("query-done", (e) => {
   const data = e.detail || {};
   lastError = data.ok ? null : data.error;
   $("fix-btn").hidden = !lastError;
+});
+
+// ---- Aşama 6: Salt-okunur mod uyarısı ----
+$("read-only").addEventListener("change", (e) => {
+  if (!e.target.checked &&
+      !confirm("Salt-okunur mod kapatılırsa sorgular veritabanını değiştirebilir. Devam edilsin mi?")) {
+    e.target.checked = true;
+  }
 });

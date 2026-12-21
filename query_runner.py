@@ -3,19 +3,27 @@ import sqlite3
 import time
 
 import database
+import security
 
 MAX_ROWS = 500
 
 
-def run_query(sql, db_path=None):
+def run_query(sql, read_only=True, db_path=None):
     """Sorguyu çalıştırır, sonucu sözlük olarak döndürür."""
     sql = (sql or "").strip()
     if not sql:
         return {"ok": False, "error": "Sorgu boş olamaz."}
 
+    allowed, message = security.check(sql, read_only)
+    if not allowed:
+        return {"ok": False, "error": message, "blocked": True}
+
     conn = database.get_connection(db_path)
     start = time.perf_counter()
     try:
+        if read_only:
+            # İkinci güvenlik katmanı: SQLite seviyesinde yazmayı kapat
+            conn.execute("PRAGMA query_only = ON")
         cur = conn.cursor()
         cur.execute(sql)
         if cur.description:  # SELECT benzeri, satır döndüren sorgu
@@ -34,5 +42,7 @@ def run_query(sql, db_path=None):
         result = {"ok": False, "error": f"SQL hatası: {e}"}
     finally:
         conn.close()
+    if result["ok"] and security.is_dangerous(sql):
+        result["warning"] = "Dikkat: Bu sorgu çok sayıda veriyi etkileyebilecek bir işlemdi."
     result["elapsed_ms"] = round((time.perf_counter() - start) * 1000, 2)
     return result

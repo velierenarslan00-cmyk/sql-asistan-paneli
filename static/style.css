@@ -79,3 +79,10 @@ tr:nth-child(even) td { background: #f9fafb; }
 .assistant-out:not(:empty) { margin-top: 12px; padding: 10px 12px; background: #faf5ff; border-radius: 6px; }
 .assistant-out pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 6px; overflow-x: auto; margin: 6px 0 0; }
 .explain { margin-top: 6px; line-height: 1.5; }
+
+/* Aşama 6: salt-okunur mod */
+.toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 14px; cursor: pointer; }
+
+/* Düzen düzeltmesi: uzun sorgu/tablo sayfayı yatayda taşırmasın */
+.main { min-width: 0; }
+.actions { align-items: center; }
