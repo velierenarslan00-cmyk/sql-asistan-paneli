@@ -1,0 +1,17 @@
+# Web SQL Asistan Paneli
+
+Python (Flask) ile geliştirilen, tarayıcı üzerinden SQL sorguları yazıp
+çalıştırmaya ve yapay zeka asistanından yardım almaya yarayan web paneli.
+
+## Kurulum
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+Tarayıcıda `http://127.0.0.1:5000` adresini açın.
+
+## Geliştirme Aşamaları
+
+- [x] **Aşama 1:** Proje iskeleti (Flask, şablonlar, stil dosyası)

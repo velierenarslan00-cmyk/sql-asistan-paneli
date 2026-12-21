@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Web SQL Asistan Paneli{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <h1>🗄️ Web SQL Asistan Paneli</h1>
+    <nav>
+      <a href="{{ url_for('index') }}">Panel</a>
+    </nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">Yapay Zeka ile Programlama dersi projesi</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
