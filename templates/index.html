@@ -1,9 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="card">
-  <h2>Hoş geldiniz</h2>
-  <p>Bu panel ile veritabanınızı inceleyebilir, SQL sorguları çalıştırabilir ve
-     yapay zeka asistanından yardım alabilirsiniz.</p>
-  <p class="muted">Aşama 1: Proje iskeleti hazır. Sonraki aşamalarda özellikler eklenecek.</p>
-</section>
+<div class="layout">
+  <aside class="card sidebar">
+    <h2>📋 Veritabanı Şeması</h2>
+    {% for t in schema %}
+    <details class="table-item" open>
+      <summary><b>{{ t.name }}</b> <span class="muted">({{ t.row_count }} satır)</span></summary>
+      <ul>
+        {% for c in t.columns %}
+        <li>{{ c.name }} <span class="type">{{ c.type }}</span>{% if c.pk %} <span class="badge">PK</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </aside>
+  <section class="main">
+    <div class="card">
+      <h2>Hoş geldiniz</h2>
+      <p>Soldaki panelde veritabanındaki tabloları ve sütunları görebilirsiniz.</p>
+    </div>
+  </section>
+</div>
 {% endblock %}
