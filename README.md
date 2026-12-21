@@ -16,6 +16,11 @@ Python (Flask) ile geliştirilen, tarayıcı üzerinden SQL sorguları yazıp
 
 ## Kurulum ve Çalıştırma
 
+**Tek tıkla (Windows):** `baslat.bat` dosyasına çift tıklayın. Eksik paketleri kurar,
+paneli başlatır ve tarayıcıyı açar.
+
+**Elle:**
+
 ```bash
 pip install -r requirements.txt
 python app.py
