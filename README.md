@@ -16,3 +16,4 @@ Tarayıcıda `http://127.0.0.1:5000` adresini açın.
 
 - [x] **Aşama 1:** Proje iskeleti (Flask, şablonlar, stil dosyası)
 - [x] **Aşama 2:** SQLite örnek veritabanı (öğrenci/ders/not) ve şema görüntüleyici
+- [x] **Aşama 3:** SQL editörü, sorgu çalıştırma ve sonuç tablosu

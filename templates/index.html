@@ -11,14 +11,29 @@
         <li>{{ c.name }} <span class="type">{{ c.type }}</span>{% if c.pk %} <span class="badge">PK</span>{% endif %}</li>
         {% endfor %}
       </ul>
+      <button class="link-btn" data-table="{{ t.name }}">İlk 10 satırı göster</button>
     </details>
     {% endfor %}
   </aside>
+
   <section class="main">
     <div class="card">
-      <h2>Hoş geldiniz</h2>
-      <p>Soldaki panelde veritabanındaki tabloları ve sütunları görebilirsiniz.</p>
+      <h2>✏️ SQL Editörü</h2>
+      <textarea id="sql" spellcheck="false" placeholder="SELECT * FROM ogrenciler;">SELECT * FROM ogrenciler;</textarea>
+      <div class="actions">
+        <button id="run-btn" class="btn primary">▶ Çalıştır (Ctrl+Enter)</button>
+        <button id="clear-btn" class="btn">Temizle</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Sonuç</h2>
+      <div id="status" class="muted">Henüz sorgu çalıştırılmadı.</div>
+      <div id="result" class="table-wrap"></div>
     </div>
   </section>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 {% endblock %}

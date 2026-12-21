@@ -37,3 +37,24 @@ body {
 .type { color: #2563eb; font-size: 12px; }
 .badge { background: #fde68a; color: #92400e; font-size: 11px; padding: 1px 5px; border-radius: 4px; }
 @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static; } }
+
+/* Aşama 3: editör ve sonuç tablosu */
+textarea#sql {
+  width: 100%; min-height: 140px; resize: vertical;
+  font-family: Consolas, "Courier New", monospace; font-size: 14px;
+  padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #0f172a; color: #e2e8f0;
+}
+.actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid #d1d5db; background: #fff; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.btn:hover { background: #f3f4f6; }
+.btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+.btn.primary:hover { background: #1d4ed8; }
+.link-btn { background: none; border: none; color: #2563eb; cursor: pointer; font-size: 13px; padding: 0 0 0 18px; }
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; }
+th { background: #eff6ff; position: sticky; top: 0; }
+tr:nth-child(even) td { background: #f9fafb; }
+.null { color: #9ca3af; font-style: italic; }
+.error { color: #b91c1c; background: #fee2e2; padding: 8px 10px; border-radius: 6px; }
+.success { color: #166534; }
